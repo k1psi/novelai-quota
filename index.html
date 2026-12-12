@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jZStUld4k/8GkDY3v/y1IoN4QG84gokiiO1go4joj18='; style-src 'sha256-cUYxmPwasMQ7Z9q2RmGmQi29dd9muIUTEQdv0VX2FPc='; connect-src https://image.novelai.net/user/subscription; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D7fM51I98PBYpOtsViviUvYrxBytu6hODVD405OMsz0='; style-src 'sha256-cUYxmPwasMQ7Z9q2RmGmQi29dd9muIUTEQdv0VX2FPc='; connect-src https://image.novelai.net/user/subscription; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Opus · квота и Anlas NovelAI</title>
@@ -93,7 +93,7 @@
 <main>
     <header><span class="brand">OPUS / V5</span><span class="tag" id="deployment-badge">GitHub Pages · HTTPS</span></header>
     <h1>Сколько квоты осталось?</h1>
-    <p class="muted">Общая квота Opus для генераций V5, включая Full, и отдельно баланс Anlas.<br>Без входа в аккаунт. Запросы напрямую в NovelAI.</p>
+    <p class="muted">Общая квота Opus для генераций V5, включая Full, и отдельно баланс Anlas.</p>
     <section class="card" id="quota-card" aria-label="Остаток квоты">
         <div class="card-heading"><h2>Осталось обычной квоты</h2><span id="freshness">Ещё не проверяли</span></div>
         <div id="reading" aria-live="polite">— %</div>
@@ -115,19 +115,18 @@
     </section>
     <section class="card" aria-label="Подключение">
         <p class="hint" id="runtime-warning" role="status">Страница ещё не запущена, поэтому ввод ключа отключён. Если это сообщение не исчезает, вы открыли предпросмотр или браузер заблокировал скрипт. На телефоне откройте опубликованную ссылку в Safari или Chrome, не HTML-файл в Telegram или «Файлах».</p>
-        <p class="hint" id="hosting-note" hidden></p>
         <div id="key-entry">
             <label for="api-key">API-ключ NovelAI</label>
-            <input id="api-key" type="password" placeholder="Вставьте ключ только здесь" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8192" data-lpignore="true" data-1p-ignore="true" aria-describedby="key-hint" disabled>
-            <p class="hint" id="key-hint">Не логин и не пароль. Запрос отправится только после нажатия кнопки. Не сохраняйте ключ в менеджере паролей.</p>
+            <input id="api-key" type="password" placeholder="Вставьте API-ключ" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8192" data-lpignore="true" data-1p-ignore="true" aria-describedby="key-hint" disabled>
+            <p class="hint" id="key-hint">Не логин и не пароль.</p>
         </div>
-        <p id="session-note" hidden>Ключ используется только в памяти этой вкладки. В поле ввода его уже нет.</p>
+        <p id="session-note" hidden>Подключено. Можно обновлять остаток.</p>
         <div class="actions">
             <button type="button" class="primary" id="refresh" disabled>Проверить квоту</button>
             <button type="button" class="secondary" id="forget" disabled>Забыть ключ</button>
         </div>
         <label class="auto"><input type="checkbox" id="auto-refresh" disabled><span>Обновлять раз в минуту, пока вкладка видима.<br>По умолчанию выключено.</span></label>
-        <p id="status" role="status" aria-live="polite">Ключ никуда не отправляется, пока вы не нажали «Проверить квоту».</p>
+        <p id="status" role="status" aria-live="polite">Введите API-ключ и нажмите «Проверить квоту».</p>
     </section>
     <section class="card" aria-label="Прогноз восстановления">
         <h2 class="section-title">Когда снова будет 100%?</h2>
@@ -167,23 +166,8 @@
         <p>Это грубая оценка: недостающие проценты × время восстановления 1% из API. Она верна только без новых генераций и при неизменной скорости. Проценты округлены, поэтому возможна погрешность. При устаревшем ответе или ошибке прогноз помечается; недостающие данные не выдумываем.</p>
         <p class="hint">Основано на FAQ NovelAI: docs.novelai.net/en/faq#opus-usage-limits. Правила сервиса могут меняться.</p>
     </details>
-    <details>
-        <summary>Куда отправляется ключ и как снизить риски</summary>
-        <p>Единственный разрешённый сетевой адрес этой страницы:</p>
-        <p><code>GET https://image.novelai.net/user/subscription</code></p>
-        <ul>
-            <li>Ключ передаётся только NovelAI по HTTPS в заголовке Authorization. Не в URL и не в теле запроса. При перенаправлении запрос прекращается.</li>
-            <li>Нет внешних скриптов, шрифтов, картинок, аналитики, прокси и библиотек. Политика CSP разрешает соединение только с указанным адресом и проверяет хеши встроенного кода и стилей.</li>
-            <li>Код не записывает ключ в cookies, localStorage, sessionStorage или файлы и не выводит его в консоль. «Забыть ключ» очищает ссылки на ключ, поле ввода и показанные данные, останавливает запросы.</li>
-            <li>После перезагрузки или ухода со страницы ключ нужно ввести заново. Полностью стереть строки из памяти браузера JavaScript не может.</li>
-            <li>Используйте доверенный браузер без расширений с доступом к страницам. Расширения, вирусы, менеджер паролей, история буфера обмена и изменённая копия файла остаются рисками. CSP не защищает от них.</li>
-            <li>Не присылайте ключ в чат и не сохраняйте его в исходниках. Пересылайте только исходный HTML-файл, без ключа. Для общей квоты каждый открывает свою копию и использует свой доступ к общему ключу.</li>
-        </ul>
-        <p>Страница только читает квоту: не генерирует изображения, не покупает ничего и не меняет аккаунт. Сам API-ключ при этом не становится ключом «только для чтения».</p>
-        <p>В опубликованной версии GitHub хранит код страницы и видит обычные посещения сайта. Этот код не отправляет ему введённый ключ. Открытые исходники не раскрывают содержимое чужой вкладки. Однако человек с правом менять страницу может подменить код: защищайте GitHub-аккаунт двухфакторной аутентификацией и не выдавайте лишних прав. Адрес github.io сам по себе не доказывает, что страница доверенная.</p>
-    </details>
-    <noscript><p>Для чтения квоты нужен JavaScript. Ключ никуда не отправлен.</p></noscript>
-    <footer>Запрос баланса напрямую в NovelAI. Без сохранения ключа кодом страницы.</footer>
+    <noscript><p>Для чтения квоты включите JavaScript в браузере.</p></noscript>
+    <footer id="privacy-note">Страница не сохраняет ключ и отправляет его только NovelAI для проверки остатка. Не вводите ключ на чужих копиях страницы.</footer>
 </main>
 <script>
 (() => {
@@ -219,7 +203,6 @@
     const sessionBaseline = document.getElementById('session-baseline');
     const resetBaseline = document.getElementById('reset-baseline');
     const runtimeWarning = document.getElementById('runtime-warning');
-    const hostingNote = document.getElementById('hosting-note');
     const anlasCard = document.getElementById('anlas-card');
     const anlasTotal = document.getElementById('anlas-total');
     const anlasSubscription = document.getElementById('anlas-subscription');
@@ -505,7 +488,7 @@
         cooldownUntil = lastAttemptAt + COOLDOWN_MS;
         requestTimer = setTimeout(() => controller.abort(), TIMEOUT_MS);
         updateControls();
-        setStatus('Запрашиваем квоту и баланс Anlas напрямую у NovelAI…');
+        setStatus('Проверяем квоту и Anlas…');
         try {
             const response = await fetch(ENDPOINT, {
                 method: 'GET',
@@ -549,7 +532,7 @@
             lastSuccessAt = Date.now();
             lastRequestFailed = false;
             showUsage(usage);
-            setStatus(`${anlas.total === undefined ? 'Квота получена, но полного баланса Anlas в ответе нет.' : 'Квота и баланс Anlas получены.'} Ключ остаётся только в памяти вкладки до «Забыть ключ» или ухода со страницы.`);
+            setStatus(anlas.total === undefined ? 'Квота получена, но полного баланса Anlas в ответе нет.' : 'Квота и баланс Anlas обновлены.');
         } catch {
             if (activeController !== controller) return;
             fail(controller.signal.aborted ? 'Проверка заняла больше 15 секунд и остановлена.' : 'Не удалось прочитать квоту: возможны проблемы с сетью, CORS или форматом ответа. Не отключайте защиту браузера и не используйте чужой прокси.');
@@ -580,12 +563,6 @@
     setInterval(() => { updateControls(); updateFreshness(); }, 1000);
     forgetKey(false);
     runtimeWarning.hidden = allowedLocation;
-    if (HOSTED_BUILD) {
-        hostingNote.hidden = false;
-        hostingNote.textContent = allowedLocation
-            ? `Страница: ${location.hostname}. Сверьте полную ссылку с той, что дал организатор. GitHub отдаёт код страницы; введённый ключ этот код отправляет только NovelAI. Не вводите ключ на случайных копиях страницы.`
-            : 'Версия для GitHub Pages: откройте опубликованную HTTPS-ссылку вида https://ваш-логин.github.io/novelai-quota/ прямо в Safari или Chrome. В предпросмотре файла она не работает.';
-    }
     if (!allowedLocation) {
         const message = window.top !== window.self
             ? 'Страница открыта внутри другой страницы. Откройте её напрямую в отдельной вкладке Safari или Chrome. Ввод ключа и запросы отключены.'
