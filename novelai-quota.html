@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iAcWMmLVYegvkHU+QVNx9pfTR872XYpYZNFl8LshU78='; style-src 'sha256-cUYxmPwasMQ7Z9q2RmGmQi29dd9muIUTEQdv0VX2FPc='; connect-src https://image.novelai.net/user/subscription; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opus · квота и Anlas NovelAI</title>
+    <style>
+        :root { color-scheme: dark; font-family: "Segoe UI", system-ui, sans-serif; background: #101413; color: #eef4ed; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 48px 20px; background: radial-gradient(ellipse at 50% 0, #243329 0, #101413 65%); min-height: 100vh; }
+        main { width: min(100%, 700px); margin: 0 auto; }
+        header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 32px; }
+        .brand { font-size: 15px; font-weight: 650; letter-spacing: .14em; }
+        .tag { border: 1px solid #495d4c; border-radius: 20px; color: #b6d6aa; padding: 6px 12px; font-size: 12px; }
+        h1 { font-size: clamp(29px, 6vw, 40px); font-weight: 550; letter-spacing: -.035em; margin: 0 0 12px; }
+        p { line-height: 1.6; margin: 0 0 16px; }
+        .muted { color: #a9b5ad; }
+        .card { background: #1b221e; border: 1px solid #354239; border-radius: 20px; padding: 26px; margin-top: 24px; }
+        .card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        h2 { font-size: 14px; font-weight: 500; margin: 0; color: #b8c5bb; }
+        #freshness, #anlas-freshness { color: #b8c5bb; font-size: 12px; text-align: right; }
+        #reading { font-size: clamp(48px, 12vw, 78px); line-height: 1.15; font-weight: 600; letter-spacing: -.05em; margin: 18px 0; overflow-wrap: anywhere; }
+        progress { display: block; appearance: none; width: 100%; height: 12px; border: none; border-radius: 12px; overflow: hidden; background: #354139; accent-color: #b4d99a; }
+        progress::-webkit-progress-bar { background: #354139; }
+        progress::-webkit-progress-value { background: #b4d99a; border-radius: 12px; }
+        progress::-moz-progress-bar { background: #b4d99a; border-radius: 12px; }
+        .stale #reading { color: #b6beb7; }
+        .stale #freshness, .stale #usage-note { color: #e6c28a; }
+        .stale #anlas-total { color: #b6beb7; }
+        .stale #anlas-freshness { color: #e6c28a; }
+        #anlas-total { font-size: 36px; font-weight: 600; margin: 16px 0 4px; overflow-wrap: anywhere; }
+        #anlas-card dd { overflow-wrap: anywhere; }
+        .low #reading { color: #f0c482; }
+        .low progress { accent-color: #f0c482; }
+        .low progress::-webkit-progress-value { background: #f0c482; }
+        .low progress::-moz-progress-bar { background: #f0c482; }
+        .critical #reading, .critical #usage-note { color: #ffb7a3; }
+        .critical progress::-webkit-progress-value { background: #ffb7a3; }
+        .critical progress::-moz-progress-bar { background: #ffb7a3; }
+        #usage-note { font-size: 13px; margin: 12px 0 0; }
+        .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; border-top: 1px solid #354239; padding-top: 20px; margin: 24px 0 0; }
+        dt { font-size: 12px; color: #a9b5ad; margin-bottom: 8px; }
+        dd { margin: 0; font-size: 16px; }
+        .reserve { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 22px; padding: 14px 16px; border-radius: 12px; background: #141b16; }
+        .reserve p { margin: 0; font-size: 13px; }
+        #extra { font-size: 22px; white-space: nowrap; }
+        .section-title { font-size: 17px; font-weight: 600; color: #eef4ed; }
+        .forecast { font-size: 28px; font-weight: 600; margin: 16px 0 4px; letter-spacing: -.025em; }
+        #full-at { font-size: 14px; color: #c0dba9; }
+        .explain { padding-top: 24px; }
+        .explain > p { margin: 12px 0 0; font-size: 14px; }
+        #session-change { font-size: 21px; font-weight: 600; margin: 16px 0 4px; }
+        #session-note-usage, #session-baseline { font-size: 12px; color: #a9b5ad; }
+        .compact { padding: 8px 11px; font-size: 12px; white-space: nowrap; }
+        .question { margin-top: 18px; color: #e2ecdc; font-size: 14px; font-weight: 600; }
+        #checked-at, #anlas-checked-at { margin: 20px 0 0; font-size: 12px; color: #a9b5ad; }
+        label { display: block; font-size: 14px; margin-bottom: 10px; }
+        input[type="password"] { width: 100%; border: 1px solid #58645a; border-radius: 10px; background: #121814; padding: 13px 14px; color: #eef4ed; font: inherit; }
+        input::placeholder { color: #91a096; }
+        input:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid #d1e8ac; outline-offset: 4px; }
+        .hint { font-size: 12px; margin: 10px 0 0; color: #a9b5ad; }
+        #session-note { font-size: 13px; color: #c0dba9; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+        button { border: 1px solid transparent; border-radius: 10px; padding: 12px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+        button.primary { color: #172011; background: #c2dfa6; flex: 1; }
+        button.secondary { color: #c8d3c8; background: transparent; border-color: #58645a; }
+        button:disabled { opacity: .48; cursor: not-allowed; }
+        .auto { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 0; color: #b8c5bb; font-size: 13px; line-height: 1.5; }
+        input[type="checkbox"] { accent-color: #c2dfa6; margin-top: 3px; flex-shrink: 0; }
+        #status { font-size: 13px; line-height: 1.6; margin: 16px 0 0; color: #b8c5bb; overflow-wrap: anywhere; }
+        #status[data-tone="error"] { color: #f0c482; }
+        details { margin-top: 24px; padding: 0 4px; }
+        summary { cursor: pointer; font-size: 14px; color: #cfddc6; }
+        details p, details li { font-size: 13px; line-height: 1.65; color: #a9b5ad; }
+        details p { margin: 14px 0 0; }
+        ul { padding-left: 20px; }
+        li { margin: 8px 0; }
+        code { font-size: 12px; overflow-wrap: anywhere; color: #c8d6c1; }
+        footer { text-align: center; font-size: 12px; color: #92a197; margin-top: 32px; }
+        [hidden] { display: none !important; }
+        @media (max-width: 430px) {
+            body { padding: 28px 16px; }
+            .card { padding: 20px; }
+            header { margin-bottom: 26px; }
+            .stats { grid-template-columns: 1fr; }
+            .card-heading { align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header><span class="brand">OPUS / V5</span><span class="tag" id="deployment-badge">Локальный файл</span></header>
+    <h1>Сколько квоты осталось?</h1>
+    <p class="muted">Общая квота Opus для генераций V5, включая Full, и отдельно баланс Anlas.</p>
+    <section class="card" id="quota-card" aria-label="Остаток квоты">
+        <div class="card-heading"><h2>Осталось обычной квоты</h2><span id="freshness">Ещё не проверяли</span></div>
+        <div id="reading" aria-live="polite">— %</div>
+        <progress id="quota-progress" max="100" value="0" aria-label="Остаток обычной квоты" aria-valuetext="Нет данных"></progress>
+        <p id="usage-note" class="muted" role="status" aria-live="polite">Здесь появится ответ NovelAI, а не расчёт по числу картинок.</p>
+        <div class="reserve"><div><p>Резерв от бустов</p><p class="muted" id="extra-note">Включается, когда обычная квота закончилась.</p></div><strong id="extra">—</strong></div>
+        <p id="checked-at">Последняя проверка: —</p>
+    </section>
+    <section class="card" id="anlas-card" aria-label="Баланс Anlas">
+        <div class="card-heading"><h2>Всего Anlas</h2><span id="anlas-freshness">Ещё не проверяли</span></div>
+        <p id="anlas-total" aria-live="polite">—</p>
+        <p class="hint" id="anlas-note">Отдельный баланс аккаунта, не проценты квоты и не резерв бустов.</p>
+        <dl class="stats">
+            <div><dt>От подписки</dt><dd id="anlas-subscription">—</dd></div>
+            <div><dt>Купленные отдельно</dt><dd id="anlas-purchased">—</dd></div>
+        </dl>
+        <p class="hint">Баланс приходит вместе с квотой. Личные траты участников не видны; восстановление процентов не пополняет Anlas.</p>
+        <p id="anlas-checked-at">Последняя проверка: —</p>
+    </section>
+    <section class="card" aria-label="Подключение">
+        <p class="hint" id="runtime-warning" role="status">Страница ещё не запущена, поэтому ввод ключа отключён. Если это сообщение не исчезает, вы открыли предпросмотр или браузер заблокировал скрипт. На телефоне откройте опубликованную ссылку в Safari или Chrome, не HTML-файл в Telegram или «Файлах».</p>
+        <div id="key-entry">
+            <label for="api-key">API-ключ NovelAI</label>
+            <input id="api-key" type="password" placeholder="Вставьте API-ключ" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8192" data-lpignore="true" data-1p-ignore="true" aria-describedby="key-hint" disabled>
+            <p class="hint" id="key-hint">Не логин и не пароль.</p>
+        </div>
+        <p id="session-note" hidden>Подключено. Можно обновлять остаток.</p>
+        <div class="actions">
+            <button type="button" class="primary" id="refresh" disabled>Проверить квоту</button>
+            <button type="button" class="secondary" id="forget" disabled>Забыть ключ</button>
+        </div>
+        <label class="auto"><input type="checkbox" id="auto-refresh" disabled><span>Обновлять раз в минуту, пока вкладка видима.<br>По умолчанию выключено.</span></label>
+        <p id="status" role="status" aria-live="polite">Введите API-ключ и нажмите «Проверить квоту».</p>
+    </section>
+    <section class="card" aria-label="Прогноз восстановления">
+        <h2 class="section-title">Когда снова будет 100%?</h2>
+        <p class="forecast" id="full-wait">Сначала проверим квоту</p>
+        <p id="full-at">Покажем примерное время по Москве.</p>
+        <p class="hint" id="forecast-note">Если никто не генерирует и скорость не меняется. Это прогноз, не обещание NovelAI.</p>
+        <dl class="stats">
+            <div><dt>На восстановление 1% квоты</dt><dd id="recharge">—</dd><p class="hint">Например, с 40% до 41%.</p></div>
+            <div><dt>Скорость восстановления</dt><dd id="rate">—</dd><p class="hint">По последнему ответу API.</p></div>
+        </dl>
+    </section>
+    <section class="card" aria-label="Изменение за сессию">
+        <div class="card-heading"><h2 class="section-title">Что изменилось за сессию</h2><button type="button" class="secondary compact" id="reset-baseline" disabled>Начать отсчёт заново</button></div>
+        <p id="session-change">Пока нет двух проверок</p>
+        <p id="session-baseline">Начало — первая успешная проверка в этой вкладке.</p>
+        <p id="session-note-usage">Это изменение общего остатка, не личный расход: все генерируют, а квота одновременно восстанавливается.</p>
+    </section>
+    <section class="explain" aria-label="Как работает квота">
+        <h2 class="section-title">Коротко: это батарейка, не месячный пакет</h2>
+        <p class="muted">Бесплатные генерации V5 тратят квоту. NovelAI сам пополняет её понемногу — даже когда эта страница и компьютер выключены. Бот или открытая вкладка для восстановления не нужны.</p>
+    </section>
+    <details>
+        <summary>Почему, как быстро и что будет при нуле?</summary>
+        <p class="question">Почему вообще есть ограничение?</p>
+        <p>По объяснению NovelAI, V5 обходится им более чем вдвое дороже V4.5. Квоту ввели вместо примерно двукратного повышения цены Opus. Для V4.5 и более старых моделей этого лимита нет; остальные условия бесплатной генерации сохраняются.</p>
+        <p class="question">Сколько восстанавливается?</p>
+        <p>Для первых 30 дней ориентир — около 11% квоты в сутки, для непрерывной подписки затем — около 14%. С нуля до 100% это примерно 9 или 7 дней без генераций. После перерыва скорость может отличаться. Для вашего прогноза используем интервал из API, а не эти усреднённые цифры.</p>
+        <p class="question">Завтра или при оплате всё обнулится?</p>
+        <p>Нет фиксированного ежедневного или ежемесячного сброса. Обычная квота пополняется постоянно; продление подписки не заполняет её мгновенно. При достижении обычного потолка 100% восстановление приостанавливается. Во время паузы подписки квота тоже восстанавливается, но пользоваться ею нельзя до возобновления подписки.</p>
+        <p class="question">Что будет, если осталось 0%?</p>
+        <p>Сначала может использоваться активированный резерв от бустов. Если доступной квоты не хватает, генерация может тратить Anlas — смотрите условия и стоимость в своём приложении. Эта страница не блокирует генерации и ничего не покупает.</p>
+        <p class="question">Что такое резерв от бустов?</p>
+        <p>Активированный платный буст добавляет запас в отдельную шкалу. Она не восстанавливается сама: расходуется после обычной квоты. Покупка буста и его активация — разные действия; здесь виден только активированный запас, не инвентарь покупок. 0% — запаса нет, «—» — ещё нет ответа.</p>
+        <p class="question">Почему нельзя сказать «осталось 500 картинок»?</p>
+        <p>Расход зависит от разрешения, числа шагов и режима модели. Большие изображения и настройки вне условий бесплатной генерации могут стоить Anlas даже при полной квоте. Здесь общий остаток V5 на аккаунте, а не отдельный пакет для Full и не персональный лимит участника.</p>
+        <p class="question">Можно ли верить времени до 100%?</p>
+        <p>Это грубая оценка: недостающие проценты × время восстановления 1% из API. Она верна только без новых генераций и при неизменной скорости. Проценты округлены, поэтому возможна погрешность. При устаревшем ответе или ошибке прогноз помечается; недостающие данные не выдумываем.</p>
+        <p class="hint">Основано на FAQ NovelAI: docs.novelai.net/en/faq#opus-usage-limits. Правила сервиса могут меняться.</p>
+    </details>
+    <noscript><p>Для чтения квоты включите JavaScript в браузере.</p></noscript>
+    <footer id="privacy-note">Страница не сохраняет ключ и отправляет его только NovelAI для проверки остатка. Не вводите ключ на чужих копиях страницы.</footer>
+</main>
+<script>
+(() => {
+    'use strict';
+
+    const HOSTED_BUILD = false;
+    const ENDPOINT = 'https://image.novelai.net/user/subscription';
+    const POLL_MS = 60_000;
+    const TIMEOUT_MS = 15_000;
+    const COOLDOWN_MS = 10_000;
+    const STALE_MS = 120_000;
+    const keyInput = document.getElementById('api-key');
+    const keyEntry = document.getElementById('key-entry');
+    const sessionNote = document.getElementById('session-note');
+    const refreshButton = document.getElementById('refresh');
+    const forgetButton = document.getElementById('forget');
+    const autoRefresh = document.getElementById('auto-refresh');
+    const status = document.getElementById('status');
+    const quotaCard = document.getElementById('quota-card');
+    const reading = document.getElementById('reading');
+    const progress = document.getElementById('quota-progress');
+    const extra = document.getElementById('extra');
+    const recharge = document.getElementById('recharge');
+    const checkedAt = document.getElementById('checked-at');
+    const freshness = document.getElementById('freshness');
+    const usageNote = document.getElementById('usage-note');
+    const extraNote = document.getElementById('extra-note');
+    const fullWait = document.getElementById('full-wait');
+    const fullAt = document.getElementById('full-at');
+    const forecastNote = document.getElementById('forecast-note');
+    const rate = document.getElementById('rate');
+    const sessionChange = document.getElementById('session-change');
+    const sessionBaseline = document.getElementById('session-baseline');
+    const resetBaseline = document.getElementById('reset-baseline');
+    const runtimeWarning = document.getElementById('runtime-warning');
+    const anlasCard = document.getElementById('anlas-card');
+    const anlasTotal = document.getElementById('anlas-total');
+    const anlasSubscription = document.getElementById('anlas-subscription');
+    const anlasPurchased = document.getElementById('anlas-purchased');
+    const anlasNote = document.getElementById('anlas-note');
+    const anlasFreshness = document.getElementById('anlas-freshness');
+    const anlasCheckedAt = document.getElementById('anlas-checked-at');
+    const anlasFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+    const percentFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+    const dateFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const forecastDateFormat = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const localOnly = location.protocol === 'file:' || (location.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname));
+    const pagesOnly = location.protocol === 'https:' && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.github\.io$/.test(location.hostname) && (!location.port || location.port === '443');
+    const allowedLocation = window.top === window.self && (HOSTED_BUILD ? pagesOnly : localOnly);
+    let sessionKey = '';
+    let activeController = null;
+    let pollTimer = null;
+    let requestTimer = null;
+    let cooldownUntil = 0;
+    let lastAttemptAt = 0;
+    let lastSuccessAt = null;
+    let lastRequestFailed = false;
+    let lastUsage = null;
+    let baseline = null;
+    let lastAnlasAt = null;
+    let lastAnlasFailed = false;
+
+    function isStale() {
+        return lastSuccessAt === null || lastRequestFailed || Date.now() - lastSuccessAt >= STALE_MS;
+    }
+
+    function setStatus(message, tone = 'normal') {
+        status.textContent = message;
+        status.dataset.tone = tone;
+    }
+
+    function updateControls() {
+        const cooldown = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
+        keyInput.disabled = !allowedLocation;
+        forgetButton.disabled = !allowedLocation;
+        refreshButton.disabled = !allowedLocation || activeController !== null || cooldown > 0;
+        refreshButton.textContent = activeController ? 'Проверяем…' : cooldown > 0 ? `Подождите ${cooldown} с` : sessionKey ? 'Обновить квоту' : 'Проверить квоту';
+        autoRefresh.disabled = !allowedLocation || !sessionKey;
+        resetBaseline.disabled = !lastUsage || isStale() || activeController !== null;
+        keyEntry.hidden = Boolean(sessionKey);
+        sessionNote.hidden = !sessionKey;
+    }
+
+    function updateFreshness() {
+        if (lastAnlasAt !== null) {
+            const stale = lastAnlasFailed || Date.now() - lastAnlasAt >= STALE_MS;
+            anlasCard.classList.toggle('stale', stale);
+            const seconds = Math.max(0, Math.floor((Date.now() - lastAnlasAt) / 1000));
+            const age = seconds < 60 ? `${seconds} с` : `${Math.floor(seconds / 60)} мин`;
+            anlasFreshness.textContent = stale ? 'Данные устарели' : `Проверено ${age} назад`;
+        }
+        if (lastSuccessAt === null) return;
+        const stale = isStale();
+        quotaCard.classList.toggle('stale', stale);
+        const seconds = Math.max(0, Math.floor((Date.now() - lastSuccessAt) / 1000));
+        const age = seconds < 60 ? `${seconds} с` : `${Math.floor(seconds / 60)} мин`;
+        freshness.textContent = stale ? 'Данные устарели' : `Проверено ${age} назад`;
+        updateForecast();
+        updateSession();
+    }
+
+    function stopPolling() {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+    }
+
+    function schedulePolling() {
+        stopPolling();
+        if (!sessionKey || !autoRefresh.checked || document.hidden || activeController) return;
+        const delay = Math.max(0, POLL_MS - (Date.now() - lastAttemptAt), cooldownUntil - Date.now());
+        pollTimer = setTimeout(() => { void refreshQuota(); }, delay);
+    }
+
+    function forgetKey(announce = true) {
+        sessionKey = '';
+        keyInput.value = '';
+        autoRefresh.checked = false;
+        stopPolling();
+        clearTimeout(requestTimer);
+        requestTimer = null;
+        const pending = activeController;
+        activeController = null;
+        if (pending) pending.abort();
+        cooldownUntil = 0;
+        lastSuccessAt = null;
+        lastRequestFailed = false;
+        lastUsage = null;
+        baseline = null;
+        lastAnlasAt = null;
+        lastAnlasFailed = false;
+        anlasTotal.textContent = '—';
+        anlasSubscription.textContent = '—';
+        anlasPurchased.textContent = '—';
+        anlasNote.textContent = 'Отдельный баланс аккаунта, не проценты квоты и не резерв бустов.';
+        anlasFreshness.textContent = 'Ещё не проверяли';
+        anlasCheckedAt.textContent = 'Последняя проверка: —';
+        anlasCard.classList.remove('stale');
+        reading.textContent = '— %';
+        extra.textContent = '—';
+        extraNote.textContent = 'Включается, когда обычная квота закончилась.';
+        recharge.textContent = '—';
+        rate.textContent = '—';
+        fullWait.textContent = 'Сначала проверим квоту';
+        fullAt.textContent = 'Покажем примерное время по Москве.';
+        forecastNote.textContent = 'Если никто не генерирует и скорость не меняется. Это прогноз, не обещание NovelAI.';
+        sessionChange.textContent = 'Пока нет двух проверок';
+        sessionBaseline.textContent = 'Начало — первая успешная проверка в этой вкладке.';
+        progress.value = 0;
+        progress.setAttribute('aria-valuetext', 'Нет данных');
+        quotaCard.classList.remove('stale', 'low', 'critical');
+        quotaCard.dataset.level = 'unknown';
+        checkedAt.textContent = 'Последняя проверка: —';
+        freshness.textContent = 'Ещё не проверяли';
+        usageNote.textContent = 'Здесь появится ответ NovelAI, а не расчёт по числу картинок.';
+        updateControls();
+        if (announce) setStatus('Ключ и показанные данные очищены. Автообновление остановлено.');
+    }
+
+    function validNumber(value) {
+        return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER;
+    }
+
+    function readUsage(payload) {
+        const usage = payload?.usage;
+        if (!usage || !validNumber(usage.percent) || typeof usage.isNegative !== 'boolean') return null;
+        if (usage.purchasedPercent !== undefined && !validNumber(usage.purchasedPercent)) return null;
+        if (usage.timeUntilNextPercent !== undefined && !validNumber(usage.timeUntilNextPercent)) return null;
+        return {
+            percent: usage.percent,
+            unavailable: usage.isNegative,
+            purchased: usage.purchasedPercent,
+            secondsPerPercent: usage.timeUntilNextPercent,
+        };
+    }
+
+    function readAnlas(payload) {
+        const balance = payload?.trainingStepsLeft;
+        const subscription = balance?.fixedTrainingStepsLeft;
+        const purchased = balance?.purchasedTrainingSteps;
+        const validBalance = (value) => Number.isSafeInteger(value) && value >= 0;
+        const fixed = validBalance(subscription) ? subscription : undefined;
+        const extra = validBalance(purchased) ? purchased : undefined;
+        const sum = fixed !== undefined && extra !== undefined ? fixed + extra : undefined;
+        return { subscription: fixed, purchased: extra, total: validBalance(sum) ? sum : undefined };
+    }
+
+    function showAnlas(balance) {
+        const hasData = balance.subscription !== undefined || balance.purchased !== undefined;
+        const format = (value) => value === undefined ? 'Нет данных' : anlasFormat.format(value);
+        anlasTotal.textContent = format(balance.total);
+        anlasSubscription.textContent = format(balance.subscription);
+        anlasPurchased.textContent = format(balance.purchased);
+        anlasNote.textContent = balance.total !== undefined
+            ? 'Сумма Anlas от подписки и купленных отдельно. Это не проценты квоты.'
+            : hasData ? 'Итого не считаем: баланс API неполный или некорректный. Пропуски — не ноль.'
+            : 'API не вернул корректный баланс Anlas. Это не означает, что осталось ноль.';
+        lastAnlasAt = hasData ? Date.now() : null;
+        lastAnlasFailed = false;
+        anlasCard.classList.remove('stale');
+        anlasFreshness.textContent = hasData ? 'Проверено 0 с назад' : 'Нет данных в ответе';
+        anlasCheckedAt.textContent = `Последняя проверка: ${dateFormat.format(Date.now())} МСК`;
+        updateFreshness();
+    }
+
+    function formatDuration(seconds) {
+        if (seconds === undefined) return 'Нет данных';
+        if (seconds === 0) return 'Сейчас приостановлено';
+        if (seconds < 60) return `≈ ${Math.ceil(seconds)} с`;
+        const totalMinutes = Math.ceil(seconds / 60);
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        if (hours >= 24) return `≈ ${Math.floor(hours / 24)} д ${hours % 24} ч`;
+        return hours > 0 ? `≈ ${hours} ч ${minutes} мин` : `≈ ${minutes} мин`;
+    }
+
+    function updateForecast() {
+        if (!lastUsage) return;
+        forecastNote.textContent = 'Если никто не генерирует и скорость не меняется. Проценты API округлены: возможна погрешность.';
+        if (isStale()) {
+            fullWait.textContent = 'Нужна свежая проверка';
+            fullAt.textContent = 'Прошлый прогноз больше не считаем актуальным.';
+            forecastNote.textContent = 'Нажмите «Обновить квоту». Старая цифра не учитывает новые генерации и восстановление.';
+            return;
+        }
+        if (lastUsage.unavailable) {
+            fullWait.textContent = 'Нет надёжной оценки';
+            fullAt.textContent = 'API пометил обычную квоту как недоступную.';
+            return;
+        }
+        if (lastUsage.percent >= 100) {
+            fullWait.textContent = '100% уже есть';
+            fullAt.textContent = 'Обычная квота заполнена по последней проверке.';
+            return;
+        }
+        if (!lastUsage.secondsPerPercent) {
+            fullWait.textContent = 'Нет оценки восстановления';
+            fullAt.textContent = lastUsage.secondsPerPercent === 0 ? 'API сообщает, что пополнение сейчас на паузе.' : 'API не вернул скорость восстановления.';
+            return;
+        }
+        const estimatedAt = lastSuccessAt + (100 - lastUsage.percent) * lastUsage.secondsPerPercent * 1000;
+        if (!Number.isFinite(estimatedAt) || estimatedAt > 8_640_000_000_000_000) {
+            fullWait.textContent = 'Нет надёжной оценки';
+            fullAt.textContent = 'API вернул слишком большой интервал восстановления.';
+            return;
+        }
+        const remainingSeconds = Math.max(0, (estimatedAt - Date.now()) / 1000);
+        fullWait.textContent = remainingSeconds > 0 ? formatDuration(remainingSeconds) : 'По прогнозу — уже 100%';
+        fullAt.textContent = `Около ${forecastDateFormat.format(estimatedAt)} МСК`;
+    }
+
+    function setBaseline() {
+        if (!lastUsage || isStale() || activeController) return;
+        baseline = { ...lastUsage, checkedAt: lastSuccessAt };
+        updateSession();
+    }
+
+    function updateSession() {
+        if (!baseline || !lastUsage) return;
+        sessionChange.textContent = baseline.unavailable || lastUsage.unavailable ? 'Обычная квота недоступна для сравнения' : `Обычная: ${percentFormat.format(baseline.percent)}% → ${percentFormat.format(lastUsage.percent)}%`;
+        const reserve = baseline.purchased === undefined || lastUsage.purchased === undefined ? 'резерв: нет данных для сравнения' : `резерв: ${percentFormat.format(baseline.purchased)}% → ${percentFormat.format(lastUsage.purchased)}%`;
+        sessionBaseline.textContent = `С ${dateFormat.format(baseline.checkedAt)} МСК · ${reserve}${isStale() ? ' · последний остаток устарел' : ''}`;
+    }
+
+    function quotaMessage(usage) {
+        const hasReserve = usage.purchased > 0;
+        if (usage.unavailable) return 'Обычная квота недоступна. Это не означает, что резерв тоже пуст; проверьте его ниже.';
+        if (usage.percent === 0) return hasReserve ? 'Обычная квота закончилась. Есть резерв от бустов; без доступной квоты генерации могут тратить Anlas.' : 'Обычная квота закончилась. Проверьте стоимость перед генерацией: она может тратить Anlas.';
+        if (usage.percent <= 10) return 'Осталось 10% квоты или меньше. Следите за стоимостью: после исчерпания доступной квоты возможен расход Anlas.';
+        if (usage.percent <= 20) return 'Осталось 20% квоты или меньше. Можно сделать паузу и дать ей восстановиться.';
+        return 'Это общий остаток аккаунта. Квота восстанавливается сама, даже при выключенном компьютере.';
+    }
+
+    function showUsage(usage) {
+        lastUsage = usage;
+        if (!baseline) baseline = { ...usage, checkedAt: lastSuccessAt };
+        const formattedPercent = `${percentFormat.format(usage.percent)} %`;
+        reading.textContent = usage.unavailable ? 'Недоступна' : formattedPercent;
+        progress.value = usage.unavailable ? 0 : Math.min(100, usage.percent);
+        progress.setAttribute('aria-valuetext', usage.unavailable ? 'Обычная квота недоступна' : formattedPercent);
+        extra.textContent = usage.purchased === undefined ? 'Нет данных' : `${percentFormat.format(usage.purchased)} %`;
+        extraNote.textContent = usage.purchased === undefined ? 'API не вернул активированный запас.' : usage.purchased === 0 ? 'Активированного запаса нет. Это не Anlas.' : 'Расходуется после обычной квоты. Сам не пополняется.';
+        recharge.textContent = formatDuration(usage.secondsPerPercent);
+        rate.textContent = usage.secondsPerPercent === undefined ? 'Нет данных' : usage.secondsPerPercent === 0 ? 'Пополнение на паузе' : `≈ +${percentFormat.format(3600 / usage.secondsPerPercent)}% за час / +${percentFormat.format(86400 / usage.secondsPerPercent)}% за сутки`;
+        quotaCard.classList.toggle('low', usage.unavailable || usage.percent <= 20);
+        quotaCard.classList.toggle('critical', usage.unavailable || usage.percent <= 10);
+        quotaCard.dataset.level = usage.unavailable ? 'unavailable' : usage.percent === 0 ? 'empty' : usage.percent <= 10 ? 'critical' : usage.percent <= 20 ? 'warning' : 'ok';
+        usageNote.textContent = quotaMessage(usage);
+        checkedAt.textContent = `Последняя проверка: ${dateFormat.format(lastSuccessAt)} МСК`;
+        updateFreshness();
+    }
+
+    function fail(message, anlasFailed = true) {
+        lastRequestFailed = true;
+        if (anlasFailed) lastAnlasFailed = true;
+        autoRefresh.checked = false;
+        stopPolling();
+        updateFreshness();
+        setStatus(`${message} Автообновление выключено.`, 'error');
+    }
+
+    async function refreshQuota() {
+        if (!allowedLocation || activeController || Date.now() < cooldownUntil) return;
+        if (!sessionKey) {
+            let candidate = keyInput.value.trim().replace(/^Bearer\s+/i, '');
+            keyInput.value = '';
+            if (!candidate || candidate.length > 8192 || !/^[\x21-\x7e]+$/.test(candidate)) {
+                candidate = '';
+                setStatus('Вставьте корректный API-ключ без пробелов и нажмите «Проверить квоту». Ничего не отправлено.', 'error');
+                return;
+            }
+            sessionKey = candidate;
+            candidate = '';
+        }
+        stopPolling();
+        const controller = new AbortController();
+        activeController = controller;
+        lastAttemptAt = Date.now();
+        cooldownUntil = lastAttemptAt + COOLDOWN_MS;
+        requestTimer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+        updateControls();
+        setStatus('Проверяем квоту и Anlas…');
+        try {
+            const response = await fetch(ENDPOINT, {
+                method: 'GET',
+                headers: { Authorization: `Bearer ${sessionKey}` },
+                mode: 'cors',
+                credentials: 'omit',
+                cache: 'no-store',
+                redirect: 'error',
+                referrerPolicy: 'no-referrer',
+                signal: controller.signal,
+            });
+            if (activeController !== controller) return;
+            if (response.status === 401 || response.status === 403) {
+                forgetKey(false);
+                setStatus('NovelAI не разрешил доступ (401/403). Ключ очищен. Проверьте его у организатора; логин и пароль не нужны.', 'error');
+                return;
+            }
+            if (response.status === 429) {
+                const retrySeconds = Number(response.headers.get('Retry-After'));
+                cooldownUntil = Date.now() + (Number.isFinite(retrySeconds) ? Math.min(3600, Math.max(60, retrySeconds)) : 60) * 1000;
+                fail('NovelAI просит делать запросы реже (429). Повторите позже.');
+                return;
+            }
+            if (!response.ok) {
+                fail('NovelAI вернул ошибку. Последний успешный ответ, если он был, не является текущим остатком.');
+                return;
+            }
+            const payload = await response.json();
+            if (activeController !== controller) return;
+            const anlas = readAnlas(payload);
+            showAnlas(anlas);
+            if (payload?.active === false) {
+                fail('API сообщает, что подписка неактивна. Уточните у организатора.', false);
+                return;
+            }
+            const usage = readUsage(payload);
+            if (!usage) {
+                fail('Ответ получен, но данных квоты V5 нет или их формат изменился. Проценты не подставляем. Доступный баланс Anlas показан отдельно.', false);
+                return;
+            }
+            lastSuccessAt = Date.now();
+            lastRequestFailed = false;
+            showUsage(usage);
+            setStatus(anlas.total === undefined ? 'Квота получена, но полного баланса Anlas в ответе нет.' : 'Квота и баланс Anlas обновлены.');
+        } catch {
+            if (activeController !== controller) return;
+            fail(controller.signal.aborted ? 'Проверка заняла больше 15 секунд и остановлена.' : 'Не удалось прочитать квоту: возможны проблемы с сетью, CORS или форматом ответа. Не отключайте защиту браузера и не используйте чужой прокси.');
+        } finally {
+            if (activeController === controller) {
+                clearTimeout(requestTimer);
+                requestTimer = null;
+                activeController = null;
+                updateControls();
+                schedulePolling();
+            }
+        }
+    }
+
+    refreshButton.addEventListener('click', () => { void refreshQuota(); });
+    forgetButton.addEventListener('click', () => { forgetKey(); });
+    resetBaseline.addEventListener('click', setBaseline);
+    keyInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            void refreshQuota();
+        }
+    });
+    autoRefresh.addEventListener('change', schedulePolling);
+    document.addEventListener('visibilitychange', schedulePolling);
+    window.addEventListener('pagehide', () => { forgetKey(); });
+    window.addEventListener('pageshow', updateControls);
+    setInterval(() => { updateControls(); updateFreshness(); }, 1000);
+    forgetKey(false);
+    runtimeWarning.hidden = allowedLocation;
+    if (!allowedLocation) {
+        const message = window.top !== window.self
+            ? 'Страница открыта внутри другой страницы. Откройте её напрямую в отдельной вкладке Safari или Chrome. Ввод ключа и запросы отключены.'
+            : HOSTED_BUILD
+                ? 'Эта версия работает только по HTTPS на адресе вашего GitHub Pages (*.github.io), без нестандартного порта. Локальные файлы, другие сайты и HTTP заблокированы.'
+                : 'Откройте локальный HTML-файл на ПК двойным кликом. На телефоне нужна опубликованная версия для GitHub Pages. На внешнем сайте ввод ключа и запросы отключены.';
+        runtimeWarning.textContent = message;
+        setStatus(message, 'error');
+    }
+})();
+</script>
+</body>
+</html>
