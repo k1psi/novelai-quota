@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D7fM51I98PBYpOtsViviUvYrxBytu6hODVD405OMsz0='; style-src 'sha256-cUYxmPwasMQ7Z9q2RmGmQi29dd9muIUTEQdv0VX2FPc='; connect-src https://image.novelai.net/user/subscription; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fp19SJNZr8nNpyafw12WpCR5giiSP3lDc+kiCGo2iw0='; style-src 'sha256-RU5R9XQXgdqrBDj2Ed5CiSPDyRnbmV6Kwih/hChB4lQ='; connect-src https://image.novelai.net/user/subscription; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Opus · квота и Anlas NovelAI</title>
@@ -49,8 +49,6 @@
         .section-title { font-size: 17px; font-weight: 600; color: #eef4ed; }
         .forecast { font-size: 28px; font-weight: 600; margin: 16px 0 4px; letter-spacing: -.025em; }
         #full-at { font-size: 14px; color: #c0dba9; }
-        .explain { padding-top: 24px; }
-        .explain > p { margin: 12px 0 0; font-size: 14px; }
         #session-change { font-size: 21px; font-weight: 600; margin: 16px 0 4px; }
         #session-note-usage, #session-baseline { font-size: 12px; color: #a9b5ad; }
         .compact { padding: 8px 11px; font-size: 12px; white-space: nowrap; }
@@ -98,27 +96,25 @@
         <div class="card-heading"><h2>Осталось обычной квоты</h2><span id="freshness">Ещё не проверяли</span></div>
         <div id="reading" aria-live="polite">— %</div>
         <progress id="quota-progress" max="100" value="0" aria-label="Остаток обычной квоты" aria-valuetext="Нет данных"></progress>
-        <p id="usage-note" class="muted" role="status" aria-live="polite">Здесь появится ответ NovelAI, а не расчёт по числу картинок.</p>
+        <p id="usage-note" class="muted" role="status" aria-live="polite" hidden></p>
         <div class="reserve"><div><p>Резерв от бустов</p><p class="muted" id="extra-note">Включается, когда обычная квота закончилась.</p></div><strong id="extra">—</strong></div>
         <p id="checked-at">Последняя проверка: —</p>
     </section>
     <section class="card" id="anlas-card" aria-label="Баланс Anlas">
         <div class="card-heading"><h2>Всего Anlas</h2><span id="anlas-freshness">Ещё не проверяли</span></div>
         <p id="anlas-total" aria-live="polite">—</p>
-        <p class="hint" id="anlas-note">Отдельный баланс аккаунта, не проценты квоты и не резерв бустов.</p>
+        <p class="hint" id="anlas-note">Общий баланс аккаунта.</p>
         <dl class="stats">
             <div><dt>От подписки</dt><dd id="anlas-subscription">—</dd></div>
             <div><dt>Купленные отдельно</dt><dd id="anlas-purchased">—</dd></div>
         </dl>
-        <p class="hint">Баланс приходит вместе с квотой. Личные траты участников не видны; восстановление процентов не пополняет Anlas.</p>
         <p id="anlas-checked-at">Последняя проверка: —</p>
     </section>
     <section class="card" aria-label="Подключение">
         <p class="hint" id="runtime-warning" role="status">Страница ещё не запущена, поэтому ввод ключа отключён. Если это сообщение не исчезает, вы открыли предпросмотр или браузер заблокировал скрипт. На телефоне откройте опубликованную ссылку в Safari или Chrome, не HTML-файл в Telegram или «Файлах».</p>
         <div id="key-entry">
             <label for="api-key">API-ключ NovelAI</label>
-            <input id="api-key" type="password" placeholder="Вставьте API-ключ" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8192" data-lpignore="true" data-1p-ignore="true" aria-describedby="key-hint" disabled>
-            <p class="hint" id="key-hint">Не логин и не пароль.</p>
+            <input id="api-key" type="password" placeholder="Вставьте API-ключ" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="8192" data-lpignore="true" data-1p-ignore="true" disabled>
         </div>
         <p id="session-note" hidden>Подключено. Можно обновлять остаток.</p>
         <div class="actions">
@@ -143,10 +139,6 @@
         <p id="session-change">Пока нет двух проверок</p>
         <p id="session-baseline">Начало — первая успешная проверка в этой вкладке.</p>
         <p id="session-note-usage">Это изменение общего остатка, не личный расход: все генерируют, а квота одновременно восстанавливается.</p>
-    </section>
-    <section class="explain" aria-label="Как работает квота">
-        <h2 class="section-title">Коротко: это батарейка, не месячный пакет</h2>
-        <p class="muted">Бесплатные генерации V5 тратят квоту. NovelAI сам пополняет её понемногу — даже когда эта страница и компьютер выключены. Бот или открытая вкладка для восстановления не нужны.</p>
     </section>
     <details>
         <summary>Почему, как быстро и что будет при нуле?</summary>
@@ -301,7 +293,7 @@
         anlasTotal.textContent = '—';
         anlasSubscription.textContent = '—';
         anlasPurchased.textContent = '—';
-        anlasNote.textContent = 'Отдельный баланс аккаунта, не проценты квоты и не резерв бустов.';
+        anlasNote.textContent = 'Общий баланс аккаунта.';
         anlasFreshness.textContent = 'Ещё не проверяли';
         anlasCheckedAt.textContent = 'Последняя проверка: —';
         anlasCard.classList.remove('stale');
@@ -321,7 +313,8 @@
         quotaCard.dataset.level = 'unknown';
         checkedAt.textContent = 'Последняя проверка: —';
         freshness.textContent = 'Ещё не проверяли';
-        usageNote.textContent = 'Здесь появится ответ NovelAI, а не расчёт по числу картинок.';
+        usageNote.textContent = '';
+        usageNote.hidden = true;
         updateControls();
         if (announce) setStatus('Ключ и показанные данные очищены. Автообновление остановлено.');
     }
@@ -361,7 +354,7 @@
         anlasSubscription.textContent = format(balance.subscription);
         anlasPurchased.textContent = format(balance.purchased);
         anlasNote.textContent = balance.total !== undefined
-            ? 'Сумма Anlas от подписки и купленных отдельно. Это не проценты квоты.'
+            ? 'Сумма Anlas от подписки и покупок.'
             : hasData ? 'Итого не считаем: баланс API неполный или некорректный. Пропуски — не ноль.'
             : 'API не вернул корректный баланс Anlas. Это не означает, что осталось ноль.';
         lastAnlasAt = hasData ? Date.now() : null;
@@ -437,7 +430,7 @@
         if (usage.percent === 0) return hasReserve ? 'Обычная квота закончилась. Есть резерв от бустов; без доступной квоты генерации могут тратить Anlas.' : 'Обычная квота закончилась. Проверьте стоимость перед генерацией: она может тратить Anlas.';
         if (usage.percent <= 10) return 'Осталось 10% квоты или меньше. Следите за стоимостью: после исчерпания доступной квоты возможен расход Anlas.';
         if (usage.percent <= 20) return 'Осталось 20% квоты или меньше. Можно сделать паузу и дать ей восстановиться.';
-        return 'Это общий остаток аккаунта. Квота восстанавливается сама, даже при выключенном компьютере.';
+        return '';
     }
 
     function showUsage(usage) {
@@ -455,6 +448,7 @@
         quotaCard.classList.toggle('critical', usage.unavailable || usage.percent <= 10);
         quotaCard.dataset.level = usage.unavailable ? 'unavailable' : usage.percent === 0 ? 'empty' : usage.percent <= 10 ? 'critical' : usage.percent <= 20 ? 'warning' : 'ok';
         usageNote.textContent = quotaMessage(usage);
+        usageNote.hidden = !usageNote.textContent;
         checkedAt.textContent = `Последняя проверка: ${dateFormat.format(lastSuccessAt)} МСК`;
         updateFreshness();
     }
@@ -503,7 +497,7 @@
             if (activeController !== controller) return;
             if (response.status === 401 || response.status === 403) {
                 forgetKey(false);
-                setStatus('NovelAI не разрешил доступ (401/403). Ключ очищен. Проверьте его у организатора; логин и пароль не нужны.', 'error');
+                setStatus('NovelAI не разрешил доступ (401/403). Ключ очищен. Проверьте его у организатора.', 'error');
                 return;
             }
             if (response.status === 429) {
